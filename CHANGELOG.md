@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 (unreleased)
+## 0.5.0 (2026-12-06)
 
 This release grows bezpy from a set of per-paper utilities into a complete
 B → E → V → GIC hazard-analysis package: data acquisition, magnetic-field
