@@ -1,5 +1,5 @@
 """Tests for bezpy.validation: leave-one-out skill and the synthetic-truth
-benchmark that arbitrates method defaults (D6/D7)."""
+benchmark that arbitrates method defaults."""
 
 import numpy as np
 import pytest
@@ -57,7 +57,7 @@ def test_interpolation_scores(scenario):
 
 
 def test_extrapolation_asymptotic_beats_zeros(scenario):
-    """The D6 arbiter: on truncated-band impedances, the asymptotic
+    """On truncated-band impedances, the asymptotic
     continuation must reduce the E error against full-band truth."""
     table = score_extrapolation(scenario)
     assert table.loc["asymptotic", "rel_rms_error"] < table.loc["zeros", "rel_rms_error"]
@@ -79,7 +79,7 @@ def test_analytic_calibration_is_undercovering_but_not_broken():
     """The analytic-calibration acceptance test: analytic (return_var=True)
     coverage does NOT hit the nominal 68% -- it lands around 0.32-0.37,
     substantially more anti-conservative (too narrow/overconfident) than
-    phase 1's ensemble (~0.6-0.65), because the Jacobian is frozen at the one
+    the ensemble (~0.6-0.65), because the Jacobian is frozen at the one
     noisy measured impedance and misses the smoothing spline's knot-selection
     variability that only shows up when it is actually refit under different
     noise draws (see docs/validation.md 1.2 for the full write-up and per-site

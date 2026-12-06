@@ -43,7 +43,7 @@ def _storm_like(seed=1989, n=16384, dt=10.0, band=(100.0, 10000.0), exponent=1.0
     the MT impedances are measured over). Leaving the band open lets
     near-Nyquist content dominate the peak of E, which is not how the
     reference storm behaves and measurably degrades the agreement with
-    Table 3 (see docs/validation.md item 1.3).
+    Table 3 (see "TPL-007 beta factors" in docs/validation.md).
 
     :param same: drive both components with the identical series, isolating
         the ground's response from the source's polarization
@@ -226,7 +226,7 @@ def test_beta_reproduces_the_published_table(waveform):
     standard's own numbers to within ~0.1 in beta and reproduces their
     ordering. A sign error, a units error, or a broken normalization all
     destroy both. Measured across seeds: Spearman 0.90-0.99 (median 0.96),
-    median absolute error ~0.11 (docs/validation.md item 1.3).
+    median absolute error ~0.11 (see docs/validation.md).
     """
     models = [m for m in BETA_TABLE.index if m in set(bezpy.mt.list_1d_sites())]
     assert len(models) >= 20, f"expected most of Table 3 to be shipped, got {models}"

@@ -93,8 +93,8 @@ def test_taper_zero_at_edges_one_inside():
     np.testing.assert_allclose(values[pad:-pad], original[pad:-pad])
 
 
-def test_d2_linear_taper_beats_median_on_leakage():
-    """The D2 comparison: for a trending record, linear detrend + taper must
+def test_linear_taper_beats_median_on_leakage():
+    """For a trending record, linear detrend + taper must
     leak far less broadband power than the legacy median subtraction."""
     n = 4 * 1440  # 4 days at 1 min
     t = np.arange(n) * 60.0

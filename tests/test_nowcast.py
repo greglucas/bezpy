@@ -186,7 +186,7 @@ def test_nowcast_buffer_matches_whole_array_dtir():
 
 
 # ---------------------------------------------------------------------
-# 3. The literal roadmap acceptance test
+# 3. End-to-end acceptance test
 # ---------------------------------------------------------------------
 
 
@@ -270,7 +270,7 @@ def test_nowcast_early_calls_return_empty_not_error():
     b_obs = make_broadband_b_obs(ntimes=nc.warmup_samples + 50, rng=np.random.default_rng(61))
 
     # Feed up to (but not including) warmup_samples in small steps: every
-    # call in this phase must return empty, not raise.
+    # call during warmup must return empty, not raise.
     fed, step = 0, 25
     while fed + step <= nc.warmup_samples - 1:
         result = nc.update(b_obs.isel(time=slice(fed, fed + step)))

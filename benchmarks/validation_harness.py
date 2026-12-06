@@ -30,14 +30,14 @@ def main():
     scenario = synthetic_scenario(seed=0, ntimes=8192)
     lines = make_lines()
 
-    print("=== D7: E-interpolation scheme vs synthetic truth (relative RMS voltage error) ===")
+    print("=== E-interpolation scheme vs synthetic truth (relative RMS voltage error) ===")
     table = score_interpolation_methods(
         scenario, lines, how=("nn", "delaunay"), resample_km=(None, 5.0, 1.0)
     )
     print(table.to_string(float_format=lambda v: f"{v:.4f}"))
 
     print()
-    print("=== D6: impedance band-edge handling vs synthetic truth (relative RMS E error) ===")
+    print("=== Impedance band-edge handling vs synthetic truth (relative RMS E error) ===")
     for band in ((300.0, 7200.0), (600.0, 3600.0)):
         periods = np.logspace(np.log10(band[0]), np.log10(band[1]), 31)
         result = score_extrapolation(scenario, periods=periods)

@@ -116,7 +116,7 @@ def epsilon_tau_table():
 
 
 def extrapolate_table():
-    """Real-storm analog of D6: does extrapolate="asymptotic" move peak |E|
+    """Real-storm analog of the synthetic band-edge test: does extrapolate="asymptotic" move peak |E|
     at real MT sites relative to the legacy "zeros" band-stop, and by how
     much."""
     with warnings.catch_warnings():

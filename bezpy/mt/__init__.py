@@ -1,4 +1,4 @@
-"""Magnetotelluic module for working with magnetotelluric transfer functions."""
+"""Magnetotelluric module for working with magnetotelluric transfer functions."""
 
 from .impulse import *
 from .io import *

@@ -247,7 +247,7 @@ def test_z_sensitivities_empty_without_variance():
 
 def test_convolve_fft_return_var_matches_ensemble_in_linear_regime(rng):
     """Analytic Ex_var/Ey_var must agree with the
-    Monte Carlo ensemble spread (phase 1) in the small-relative-variance
+    Monte Carlo ensemble spread in the small-relative-variance
     regime where the production spline's nonlinearity is negligible --
     the two propagation methods derive from the same Z_var and should
     converge as the perturbation shrinks."""

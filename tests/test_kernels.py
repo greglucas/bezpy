@@ -313,7 +313,7 @@ def test_netcdf_requires_master_grid(site_grid, tmp_path):
 
 
 # ---------------------------------------------------------------------
-# D6: band-edge extrapolation
+# Band-edge extrapolation
 # ---------------------------------------------------------------------
 
 
@@ -356,7 +356,7 @@ def test_calcz_cache_keyed_on_extrapolate():
 
 
 def test_telluric_extrapolation_recovers_short_periods(site_grid, site_xys):
-    # The D6 comparison: with a band-stop, out-of-band signal content is
+    # With a band-stop, out-of-band signal content is
     # truncated from the voltages; the asymptotic continuation keeps it.
     lines = make_lines()
     t = np.arange(2000) * 60.0

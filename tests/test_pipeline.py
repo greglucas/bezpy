@@ -395,7 +395,7 @@ def test_scan_n_realizations_validation():
 
 
 def test_scan_chunk_invariance(setup):
-    """The D4 guarantee: chunking must not change the statistics.
+    """Chunking must not change the statistics.
 
     Detrending is per-chunk by construction, so it is disabled here. The
     residual chunk sensitivity is the finite-pad convolution edge effect
@@ -419,7 +419,7 @@ def test_scan_chunk_invariance(setup):
 
 
 def test_scan_finds_index_invisible_event():
-    """The D4 comparison: a local burst outside any storm window is seen by
+    """A local burst outside any storm window is seen by
     the continuous scan but missed by a storm-window scan."""
     b_obs = make_b_obs(ntimes=1440)
     sites = make_sites()
@@ -504,7 +504,7 @@ def test_scan_resume_rejects_configuration_mismatch(setup, tmp_path, monkeypatch
 
 
 def test_scan_workers_matches_sequential(setup):
-    """The D4 guarantee extends to workers: chunks are independent, so
+    """Chunk invariance extends to workers: chunks are independent, so
     splitting the work across processes must not change the statistics."""
     b_obs, sites, lines = setup
     kwargs = dict(
@@ -563,7 +563,7 @@ def test_scan_workers_invalid():
 def test_scan_network_reduces_gic(setup):
     """scan(..., network=) adds an I reducer group alongside E and V,
     reporting one current per transformer, chunk-invariant like E and V
-    (D4 -- see test_scan_chunk_invariance for the same check on E)."""
+    (see test_scan_chunk_invariance for the same check on E)."""
     b_obs, sites, lines = setup
     network = make_network(lines)
     kwargs = dict(
@@ -658,8 +658,7 @@ def test_calc_substation_fields_midpoint_is_bounded_by_its_neighbours(setup):
 
 
 def test_calc_substation_fields_flags_points_outside_the_hull(setup):
-    """Extrapolation is refused, loudly and per-substation -- a silently
-    filled value here would propagate into a compliance number."""
+    """Extrapolation is refused per substation -- a filled value here would propagate into a compliance number."""
     b_obs, sites, _ = setup
     e = bezpy.calc_geoelectric_field(b_obs, sites, pad="1h")
     latlons = np.array([[40.0, -103.0], [10.0, -103.0]])  # second is far south

@@ -118,7 +118,7 @@ def test_gev_recovery():
 
 
 def test_methods_diverge_on_heavy_tail():
-    """The D5 point: a lognormal body-fit and a GPD tail-fit give different
+    """A lognormal body-fit and a GPD tail-fit give different
     answers on tail-heavy data -- the choice matters."""
     u = 50.0
     data = u + scipy.stats.genpareto.rvs(0.3, scale=10.0, size=300, random_state=RNG)

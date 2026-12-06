@@ -1,10 +1,9 @@
-"""Validation: the apparatus that decides method choices with evidence.
+"""Validation tools used to compare methods and choose defaults.
 
 Two tools:
 
 * :func:`leave_one_out` -- withhold each observatory from the SECS fit and
-  predict it from the others; the every-paper validation loop as a utility
-  with defined skill scores (RMSE, MAE, correlation, and coherence per
+  predict it from the others, with skill scores (RMSE, MAE, correlation, and coherence per
   period band).
 * :func:`synthetic_scenario` and its scoring helpers -- a known, smoothly
   varying conductivity structure under a spatially uniform source, where
@@ -131,7 +130,7 @@ def leave_one_out(
 
 
 # ---------------------------------------------------------------------
-# Synthetic truth benchmark (D6 / D7 arbiter)
+# Synthetic truth benchmark for the band-edge and interpolation defaults
 # ---------------------------------------------------------------------
 
 
@@ -236,7 +235,7 @@ def _relative_rms(predicted, truth):
 
 
 def score_interpolation_methods(scenario, lines, how=("nn", "delaunay"), resample_km=(None, 1.0)):
-    """Score line-voltage interpolation options against synthetic truth (D7).
+    """Score line-voltage interpolation options against synthetic truth.
 
     :return: DataFrame indexed by (how, resample_km) with the relative RMS
         voltage error against the exact quadrature, aggregated over lines
@@ -331,7 +330,7 @@ def score_fitting_methods(*, seed=0, ntimes=240, dt=60.0, noise=1.5, tau=600.0, 
 
 
 def score_extrapolation(scenario, periods=None):
-    """Score impedance band-edge options against synthetic truth (D6).
+    """Score impedance band-edge options against synthetic truth.
 
     Builds band-limited empirical sites (``Site3d``) by sampling the true
     impedances at ``periods``, runs the E-field path under each

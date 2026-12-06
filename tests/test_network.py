@@ -3,9 +3,8 @@
 The EPRI-21 benchmark checks below (KCL conservation, symmetric-branch
 equality, an isolated ungrounded winding carrying no current, and the
 GSU-transformer cross-check against real PowerWorld-computed values) are
-cross-validated in the session that added this module against
-`lanl-ansi/PowerModelsGMD.jl`'s own EPRI-21 topology and verification data
--- see docs/validation.md item 1.1 for the full derivation and the well-understood
+cross-validated against `lanl-ansi/PowerModelsGMD.jl`'s EPRI-21 topology
+and verification data -- see "Network GIC" in docs/validation.md for the
 factor-of-3 (single-line-equivalent total vs NERC TPL-007's per-phase
 "effective GIC" reporting convention) that reconciles the two.
 """
@@ -101,7 +100,7 @@ def epri21():
 
 
 # Line-induced voltages (volts) for the EPRI-21 benchmark's own reference
-# field, in `epri21.branches` order (see docs/validation.md item 1.1); a fixed
+# field, in `epri21.branches` order (see "Network GIC" in docs/validation.md); a fixed
 # input vector shared by every test below that needs a driven solve.
 EPRI21_LINE_V = np.array(
     [

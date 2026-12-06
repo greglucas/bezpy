@@ -290,14 +290,14 @@ def calc_geoelectric_field(
         whole chain reran per draw, adding a leading ``realization``
         dimension to ``Ex``/``Ey``. Sites without ``Z_var`` are identical
         across every realization -- their contribution to the ensemble
-        spread is honestly zero, not fabricated. Memory and compute cost is
+        spread is zero. Memory and compute cost is
         linear in ``n_realizations`` (a full extra FFT convolution per
         draw), so bound it the same way ``scan``'s ``chunk`` bounds memory
         for long records. Default None: the original single point-estimate
         path (no ``realization`` dimension, no extra cost).
     :param perturb_b: also perturb each site's SECS-interpolated B within
         its prediction variance (``SECSInterpolator.predict(return_var=True)``),
-        independent per time/site/component -- a cheap, honest but
+        independent per time/site/component -- a cheap but
         temporally-uncorrelated approximation (real SECS prediction errors
         are correlated in time; document this when interpreting the spread).
         Requires ``interp="secs"`` and ``n_realizations`` set. Default False:
@@ -455,12 +455,11 @@ def calc_voltages(lines, e, *, how="delaunay", return_var=False):
         ``var(V) = sum_j L_j^2 var(E_j)`` -- exact given the E-site
         variances (``L`` is the same static, real, known kernel used for
         the point estimate, and the site-to-site independence assumption
-        already made when drawing each site's ``Z_var`` separately in
-        phase 1/2). Requires a Dataset ``e`` carrying ``Ex_var``/``Ey_var``.
+        already made when drawing each site's ``Z_var`` separately). Requires a Dataset ``e`` carrying ``Ex_var``/``Ey_var``.
         This is the propagated **data** variance only -- the delaunay-vs-nn
         interpolation-*scheme* divergence is a separate, **structural**
-        uncertainty not included here (see ``docs/validation.md`` D7 for its
-        measured magnitude); add it yourself if you need one combined
+        uncertainty not included here (see "Interpolating E along lines" in
+        ``docs/validation.md`` for its measured magnitude); add it yourself if you need one combined
         number, since how large it is depends on your own site geometry.
     :return: DataArray ``(time, line)`` of voltages in volts (NaN for lines
         outside the site coverage); bare-array input returns an ndarray.
@@ -865,7 +864,7 @@ def scan(
     seed=None,
     **field_kwargs,
 ):
-    """Continuous scan of the whole record with streaming reducers (D4).
+    """Continuous scan of the whole record with streaming reducers.
 
     Processes ``b_obs`` chunk by chunk through
     :func:`calc_geoelectric_field` (and :func:`calc_voltages` when lines are
@@ -906,7 +905,7 @@ def scan(
         recommended for FDSN variometer inputs
     :param workers: if set, process chunks in parallel across this many
         subprocesses (``concurrent.futures.ProcessPoolExecutor``) instead of
-        one at a time. Chunks are independent by construction (D4 -- see
+        one at a time. Chunks are independent by construction (see
         ``test_scan_chunk_invariance``), so results are bit-identical to
         ``workers=None``; only wall-clock time changes. ``b_obs`` and
         ``sites``/``lines`` are sent to each worker once (via the pool
@@ -927,7 +926,7 @@ def scan(
         ``realization`` dimension to every reduced variable. Convenience
         ``*_max_mean``/``*_max_std`` variables summarize the spread.
         Not compatible with ``reduce="exceedances"`` (variable-length per
-        realization) or ``out_path`` (resumability) in this phase; B-field
+        realization) or ``out_path`` (resumability); B-field
         uncertainty (``calc_geoelectric_field``'s ``perturb_b``) is not
         propagated here either -- use ``calc_geoelectric_field`` directly
         for storm-window ensembles that need it. Cost is linear in

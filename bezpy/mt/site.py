@@ -379,10 +379,8 @@ class Site3d(Site):
               Z = 0 at DC on the long-period side and growing as sqrt(f) on
               the short-period side. This preserves the short-period content
               that dominates dB/dt-driven E instead of truncating it (see
-              ``docs/validation.md`` D6: synthetic relative RMS error
-              0.03-0.07 vs
-              0.65-0.82 for ``"zeros"``, confirmed directionally on real
-              storms).
+              "Impedance band edges" in ``docs/validation.md``: synthetic
+              relative RMS error 0.03-0.07 vs 0.65-0.82 for ``"zeros"``).
             * ``"zeros"`` (legacy, the historical behavior): a hard
               band-stop, Z = 0 outside the band.
         """
@@ -500,9 +498,9 @@ class Site3d(Site):
         for the spline -- FITPACK's automatic smoothing makes an exact
         symbolic derivative fragile to depend on, and the numerical Jacobian
         captures whatever that smoothing actually does (including its
-        noise-damping effect -- see ``docs/validation.md`` 1.2 for why the
-        propagated variance produces an under-covering interval as a result,
-        matching phase 1's ensemble finding).
+        noise-damping effect -- see "Uncertainty propagation" in
+        ``docs/validation.md`` for why the propagated variance under-covers
+        the true error).
 
         :param eps_scale: finite-difference step as a fraction of each
             measurement's own reported standard deviation (default 1%);

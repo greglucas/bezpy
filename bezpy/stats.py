@@ -7,8 +7,7 @@ feed it directly. Lognormal fits of storm maxima (the 2019 hazard paper's
 method) are kept, by name, as ``method="lognormal-2019"``; block (annual)
 maxima with a GEV are available as ``method="gev"``.
 
-Every estimate carries a confidence interval: **a return level without a CI
-is not a result.**
+Every estimate carries a confidence interval.
 """
 
 __all__ = ["ReturnLevel", "return_level"]
@@ -186,7 +185,7 @@ def return_level(
     :param return_period: return period in years (default 100)
     :param method:
 
-        * ``"gpd"`` (default, D5): peaks-over-threshold with a Generalized
+        * ``"gpd"`` (default): peaks-over-threshold with a Generalized
           Pareto tail -- fits the tail, not the body.
         * ``"lognormal-2019"``: lognormal fit of storm maxima, reproducing
           the published 2019 workflow (body-dominated; kept for

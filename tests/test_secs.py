@@ -58,7 +58,7 @@ def test_predict_recovers_synthetic_field(synthetic):
 
 
 def test_gap_masking_beats_drop(synthetic):
-    """The D1 comparison: masking gappy samples must beat discarding the
+    """Masking gappy samples must beat discarding the
     observatory (the legacy interpolate-then-drop endpoint)."""
     B_obs, B_true = synthetic
     B_gappy = B_obs.copy()
