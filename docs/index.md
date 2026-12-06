@@ -7,23 +7,20 @@ geomagnetically induced current (GIC) hazard studies.
 
 The package covers the full workflow:
 
-1. **Get the data** (`bezpy.data`): download and cache observatory magnetic
-   fields (USGS / INTERMAGNET, or the century-long BGS World Data Centre
-   archive), MT transfer functions searched by region from EarthScope SPUD,
-   and transmission line geometries (HIFLD); fetch Dst/Kp activity indices.
+1. **Get the data** (`bezpy.data`, see [Getting data](data.md)): observatory
+   magnetic fields (USGS, INTERMAGNET, BGS World Data Centre), MT transfer
+   functions from EarthScope SPUD, transmission-line geometries, and Dst/Kp
+   indices.
 2. **Prepare it** (`bezpy.mag`): combine observatories onto one time axis,
-   detrend, taper, pad, and handle gaps *without fabricating data*.
+   detrend, taper, pad, and remove instrument spikes.
 3. **Interpolate B** (`bezpy.mag.SECSInterpolator`): spherical elementary
    current systems carry the observatory field to any location, with missing
    samples masked rather than interpolated over.
-4. **Compute E, V, and I** (`bezpy.mt`, `bezpy.tl`): batched FFT convolution
-   with each site's impedance — individual EMTF XML sites or whole gridded
-   impedance products read the same way, and any collection saves/loads as
-   one canonical netCDF; line voltages via precomputed kernels (one sparse
-   matmul for all lines) or per-line telluric response functions computed
-   straight from B; `bezpy.tl.network.Network` solves the DC-equivalent
-   power network (Lehtinen-Pirjola) for GIC through each transformer
-   neutral, the quantity NERC TPL-007 assessments need.
+4. **Compute E, V, and I** (`bezpy.mt`, `bezpy.tl`): convolve B with each
+   site's impedance (EMTF XML, EDI, Z-file, or gridded products); integrate
+   E along transmission lines, either directly or through precomputed
+   voltage kernels and telluric response functions; solve the DC network
+   (`bezpy.tl.network.Network`) for GIC through each transformer neutral.
 5. **Scan and catalog** (`bezpy.pipeline`, `bezpy.storms`): process decades of
    data in chunks with streaming reducers (optionally in parallel across
    processes), or scan explicit storm windows; catalog events by threshold
@@ -32,7 +29,7 @@ The package covers the full workflow:
    intervals — GPD tail fits by default, the published lognormal method by
    name.
 7. **Validate** (`bezpy.validation`): leave-one-out observatory skill and a
-   synthetic-truth benchmark that scores every method option (see
+   synthetic-truth benchmark used to choose the default methods (see
    [Validation results](validation.md)).
 
 ## Install
@@ -55,19 +52,28 @@ Optional features live behind extras so the base install stays lightweight:
 pip install "bezpy[data,secs,plotting]"
 ```
 
-## Five lines from nothing to hazard numbers
+## Quick example
+
+The geoelectric field at a site is the magnetic field convolved with the
+site's impedance. This runs offline, using one of the bundled 1-D
+conductivity models (`bezpy.mt.list_1d_sites()`):
 
 ```python
+import numpy as np
 import bezpy
 
-sites = bezpy.data.load_mt_sites(bbox=(-110, 35, -100, 45), min_rating=3)
-b_obs = bezpy.data.load_observatory_group(["BOU", "FRD", "TUC"],
-                                          "1985-01-01", "2015-12-31")
-result = bezpy.pipeline.scan(b_obs, sites, chunk="1Y",
-                             reduce=("max", "exceedances"), threshold=100.)
-events = bezpy.storms.find_events(...)          # decluster the exceedances
-rl = bezpy.stats.return_level(events["peak_value"], years_observed=31)
+site = bezpy.mt.get_1d_site("CP-1")
+
+# Two days of synthetic 1-minute magnetic field data, in nT
+rng = np.random.default_rng(0)
+t = np.arange(2 * 1440)
+bx = 200 * np.sin(2 * np.pi * t / 180) + rng.normal(0, 5, t.size)
+by = 100 * np.cos(2 * np.pi * t / 600) + rng.normal(0, 5, t.size)
+
+ex, ey = site.convolve_fft(bx, by, dt=60)   # mV/km
 ```
 
-See the tutorials for each stage in detail, and
-[Units and conventions](conventions.md) before mixing bezpy with other code.
+For real observatory and MT data, start with [Getting data](data.md) and
+then [One storm, B to E](tutorials/storm-to-e.md). Read
+[Units and conventions](conventions.md) before mixing bezpy output with
+other code.

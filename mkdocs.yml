@@ -45,6 +45,7 @@ plugins:
 
 nav:
   - Home: index.md
+  - Getting data: data.md
   - Units and conventions: conventions.md
   - Reproducing publications: reproducibility.md
   - Regional studies and open data: regional-studies.md
