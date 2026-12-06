@@ -13,11 +13,11 @@ bug was fixed in 0.5.0; there is deliberately no option that recreates that
 bug. See the result-changing section of the
 [changelog](https://github.com/greglucas/bezpy/blob/main/CHANGELOG.md).
 
-## Greg Lucas geoelectric publication map
+## Publications
 
-These papers form the bezpy method lineage. “Method reproduction” means that
-the present package exposes the calculation; it does not imply that every
-historical input and intermediate artifact is public.
+The studies below used the calculations that bezpy now implements.
+“Method reproduction” means the current package exposes the calculation; it
+does not mean every historical input and intermediate file is public.
 
 | Publication | Principal calculation | Current bezpy starting point | Reproduction assets |
 | --- | --- | --- | --- |
@@ -27,19 +27,22 @@ historical input and intermediate artifact is public.
 | [Love, Lucas, Bedrosian, & Kelbert (2019), Northeast](https://doi.org/10.1029/2018SW002068) | Extreme amplitude and polarization | `stats.return_level`, ensemble E | [Hazard scan](tutorials/hazard-scan.md) |
 | [Lucas et al. (2020), U.S. high-voltage grid](https://doi.org/10.1029/2019SW002329) | 100-year CONUS E and line voltage | `pipeline.scan`, `storms.find_events`, `stats.return_level` | [Original paper repository](https://github.com/greglucas/GeoelectricHazardPaper2019), [hazard scan](tutorials/hazard-scan.md) |
 | [Kelbert & Lucas (2020), modified GIC](https://doi.org/10.1029/2020SW002467) | Power-line telluric response functions | `tl.TelluricResponse` | [Original paper repository](https://github.com/greglucas/Modified_GIC_Paper_Kelbert_2020), [line voltages](tutorials/line-voltages.md) |
-| [Hartinger et al. (2020), simultaneous ULF B/E observations](https://doi.org/10.1029/2020GL089441) | Frequency-dependent observed B→E response | `Site3d.convolve_fft`, validation scores | [Validation guide](validation.md) |
-| [Murphy et al. (2021), MT sampling](https://doi.org/10.1029/2020SW002693) | Sensitivity to survey density | `mt.screen_sites`, subsets of `SiteCollection` | [Gridded/site collections](tutorials/gridded-impedance.md) |
 | [Love et al. (2021), E3 EMP surface impedance](https://doi.org/10.1029/2021EA001792) | Realistic surface-impedance mapping | `Site3d.calcZ`, `calc_geoelectric_field` | [Original analysis repository](https://github.com/greglucas/EMP_paper_2020) |
 | [Love et al. (2022), March 1989 superstorm](https://doi.org/10.1029/2021SW003030) | Time-dependent CONUS B→E and impact comparison | `pipeline.storm_scan`, `calc_geoelectric_field` | [Storm catalogs](tutorials/storm-catalog.md) |
-| [Love et al. (2022), submarine cables](https://doi.org/10.3389/fphy.2022.1022475) | Geomagnetic induction along grounded submarine cables | `calc_geoelectric_field`, line kernels for the incident field | [Line voltages](tutorials/line-voltages.md); cable-specific network physics remains paper-specific |
 | [Love et al. (2023), March 1940 superstorm](https://doi.org/10.1029/2022SW003379) | Historical B→E and communication/power impacts | `pipeline.storm_scan`, `calc_geoelectric_field` | [Storm catalogs](tutorials/storm-catalog.md) |
-| [Bortnik et al. (2024), LiveWire](https://doi.org/10.1029/2024JH000151) | One-hour-ahead geoelectric-field prediction | bezpy data/field preparation around the external ML model | [Operational mode](tutorials/operational.md) |
-| [Shi et al. (2025), multi-scale field perturbations](https://doi.org/10.1029/2024SW004046) | Observed local B/E perturbations | `Site3d.convolve_fft`, validation scores | [Validation guide](validation.md) |
 | [Love et al. (2025), Mapping a Carrington Storm](https://doi.org/10.1029/2025GL116835) | CONUS extreme-event E mapping | `calc_geoelectric_field`, `plot.plot_hazard_map` | [USGS result data](https://doi.org/10.5066/F7D799CT), [one storm, B to E](tutorials/storm-to-e.md) |
-| [Love et al. (2025), May 1921 impacts](https://doi.org/10.1029/2025SW004563) | Historical long-line impacts and impedance context | line-voltage and storm-catalog context | [Line voltages](tutorials/line-voltages.md), [storm catalogs](tutorials/storm-catalog.md) |
 
-Related works that should be cited when they supply the scientific context,
-rather than presented as paper-specific bezpy reproductions, include
+Related studies that build on these methods but are not reproduced by a
+bezpy workflow:
+
+- [Hartinger et al. (2020), simultaneous ULF B/E observations](https://doi.org/10.1029/2020GL089441): frequency-dependent observed B→E response
+- [Murphy et al. (2021), MT sampling](https://doi.org/10.1029/2020SW002693): sensitivity to survey density
+- [Love et al. (2022), submarine cables](https://doi.org/10.3389/fphy.2022.1022475): geomagnetic induction along grounded submarine cables
+- [Bortnik et al. (2024), LiveWire](https://doi.org/10.1029/2024JH000151): one-hour-ahead geoelectric-field prediction
+- [Shi et al. (2025), multi-scale field perturbations](https://doi.org/10.1029/2024SW004046): observed local B/E perturbations
+- [Love et al. (2025), May 1921 impacts](https://doi.org/10.1029/2025SW004563): historical long-line impacts and impedance context
+
+For scientific context, see also
 [Love et al. (2026), *Magnetic Storms and Geoelectric Hazards*](https://doi.org/10.1146/annurev-earth-032524-012356)
 and the chapter
 [Love, Bedrosian, Kelbert, & Lucas (2019), *Empirical Estimation of Natural

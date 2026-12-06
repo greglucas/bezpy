@@ -1,10 +1,10 @@
 # Line voltages via kernels
 
-Voltages across transmission lines, computed the fast way. Every
+Voltages across transmission lines. Every
 interpolation scheme in `TransmissionLine.calc_voltages` is a *linear* map
 from site electric fields to a voltage, so the geometry can be contracted
 out ahead of time and applied as a single sparse matrix multiply — or folded
-together with the impedances so voltages come **straight from B**.
+together with the impedances so voltages are computed directly from B.
 
 ## Get lines
 
@@ -17,6 +17,8 @@ lines = bezpy.tl.filter_bbox(lines, (-108, 36, -102, 44))  # tighten the region
 ```
 
 ## Level 1: E → V, all lines at once
+
+`b_obs` and `sites` are loaded as in [One storm, B to E](storm-to-e.md).
 
 ```python
 e = bezpy.calc_geoelectric_field(b_obs, sites,
@@ -44,6 +46,8 @@ tr = TelluricResponse.from_lines(
     resample_km=1.0,               # densify the quadrature at build time
     extrapolate="asymptotic",      # physical band-edge continuation
 )
+# mag_x, mag_y: northward/eastward B in nT, shape (ntimes,), e.g. one
+# observatory's prepared record: b["Bx"].sel(obs="BOU").values
 V = tr.calc_voltages(mag_x, mag_y, dt=60)     # (ntimes, nlines) volts
 ```
 

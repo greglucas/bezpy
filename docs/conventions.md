@@ -1,7 +1,7 @@
 # Units and conventions
 
 These conventions hold everywhere in bezpy. When a legacy interface deviates
-(noted below), the docstring says so loudly.
+(noted below), its docstring says so.
 
 ## Units
 

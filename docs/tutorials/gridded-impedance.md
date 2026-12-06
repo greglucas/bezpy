@@ -4,7 +4,7 @@ Everything downstream of a reader consumes the same thing — a collection
 of MT sites — so a gridded impedance product (e.g. the 0.25° CONUS
 products in ModEM data format) drops into the exact pipeline used for
 individual EMTF XML sites. This is the workflow of a live geoelectric
-mapping service in ~25 lines.
+mapping service.
 
 ## 1. Read the gridded product once, save it canonically
 
@@ -33,7 +33,7 @@ and a Z grid, and one batched FFT instead of a per-cell loop:
 
 ```python
 b_obs = bezpy.data.load_observatory_group(
-    ["BOU", "FRD", "FRN", "NEW", "SIT", "TUC"], start, end)
+    ["BOU", "FRD", "FRN", "NEW", "SIT", "TUC"], "2024-05-10", "2024-05-12")
 
 e = bezpy.calc_geoelectric_field(b_obs, sites)   # Ex, Ey (time, site)
 ```
@@ -57,13 +57,15 @@ import numpy as np
 
 e_grid = e.set_index(site=["latitude", "longitude"]).unstack("site")
 eh = np.hypot(e_grid["Ex"], e_grid["Ey"])        # |E| (time, lat, lon)
-peak = eh.max("time")
+eh.max("time").plot()                            # peak |E| as an image
 
+# Or as a scatter of the sites themselves, without the pivot:
 import matplotlib.pyplot as plt
+peak = np.hypot(e["Ex"], e["Ey"]).max("time")    # (site,)
 fig, ax = plt.subplots()
-bezpy.plot.plot_hazard_map(ax, latlons=np.column_stack(
-    [e["latitude"].values, e["longitude"].values]),
-    values=eh.max("time").values.ravel())
+bezpy.plot.plot_hazard_map(
+    ax, np.column_stack([e["latitude"].values, e["longitude"].values]),
+    peak.values)
 ```
 
 Interpolated B maps come straight off the interpolator:

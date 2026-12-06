@@ -1,20 +1,19 @@
 # Network GIC: line voltages to transformer amperes
 
-Line voltages are the quantity most published hazard studies stop at. What
-utilities and NERC TPL-007 assessments actually need is **amperes through
-each transformer neutral** — which requires solving the DC-equivalent
-network of transmission lines, transformer windings, and substation
-grounding: the Lehtinen & Pirjola (1985) problem.
+Line voltages drive currents through the power network. NERC TPL-007
+assessments need the current through each transformer neutral, which comes
+from solving the DC-equivalent network of transmission lines, transformer
+windings, and substation grounding (Lehtinen & Pirjola, 1985).
 
-`bezpy.tl.network.Network` solves it, and composes with the existing
-Level-1 voltage kernel exactly the way `TelluricResponse` composes with the
-impedance: `gic_matrix` contracts the network topology and line geometry
-into one more build-once, apply-per-chunk kernel.
+`bezpy.tl.network.Network` solves this network. `gic_matrix` combines the
+network with the line-voltage kernel into a single matrix that maps site
+electric fields to transformer currents, built once and applied to every
+time step.
 
 ## The benchmark
 
-bezpy ships the Horton et al. (2012) EPRI 21-bus GIC test system — the
-standard published oracle for validating GIC software — as package data:
+bezpy ships the Horton et al. (2012) EPRI 21-bus GIC test system, a standard benchmark
+for GIC software, as package data:
 
 ```python
 import bezpy
@@ -113,9 +112,9 @@ i_eff = effective_gic(i_hi, i_lo)   # a=b=1 by default; override per TPL-007 tur
 
 The benchmark's topology, and `Network`'s solve on it, are cross-checked
 against `lanl-ansi/PowerModelsGMD.jl`'s own PowerWorld-computed verification
-data for this exact test system — see the [validation guide](../validation.md)
-item 1.1 for the
-full derivation, including the well-understood factor-of-3 that reconciles
+data for this test system. See
+[Network GIC](../validation.md#network-gic-bezpytlnetwork) in the validation
+results for the factor of 3 that reconciles
 bezpy's single-line-equivalent total current against NERC's per-phase
 "effective GIC" reporting convention.
 

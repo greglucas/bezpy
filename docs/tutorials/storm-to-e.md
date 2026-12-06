@@ -1,7 +1,7 @@
 # One storm, B to E
 
 Compute geoelectric fields at MT sites for a single storm — the May 2024
-(Gannon) storm — from nothing.
+(Gannon) storm, starting from an empty data cache.
 
 !!! note
     This tutorial downloads real data (a few MB of observatory minute data
@@ -79,18 +79,12 @@ plt.show()
   excluded from the SECS fit sample-by-sample. Nothing is interpolated, no
   observatory is dropped.
 - **Regularization**: tune `epsilon` on your own network with
-  `interp.loo_score(b, epsilon=...)` instead of trusting the default.
+  `interp.loo_score(b, epsilon=...)`.
 - **Noisy or gappy networks**: `SECSInterpolator(method="kalman", tau=...)`
-  couples the time steps with pysecs' Kalman filter/smoother — it averages
-  noise across time and rides through station dropouts. ~30% better than
-  `lstsq` on a synthetic network stressed with heavy noise/dropout/baseline
-  jump, but real observatory data is much cleaner: on two real storms
-  (5-station CONUS network) the gain was <1% (see
-  [validation results](../validation.md)) — worth tuning `tau` on your own
-  network rather than assuming a large win. `robust="huber"` / `"bisquare"`
-  downweight single-station spikes in the default snapshot fit, but actively
-  *hurt* on real storms (they downweight genuine large storm signal, not
-  just outliers) — don't reach for them by default in a storm case study.
+  couples time steps with a Kalman filter/smoother. It helps substantially
+  on heavily corrupted synthetic networks but by under 1% on real storms
+  with this five-observatory network, and `robust="huber"` made real storms
+  worse; see [SECS fitting method](../validation.md#secs-fitting-method-method-robust).
 - **Uncertainty**: `interp.predict(latlons, return_var=True)` adds
   `Bx_var`/`By_var`/`Bz_var`, propagated from the fit's posterior
   covariance.

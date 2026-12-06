@@ -1,17 +1,20 @@
 # Continuous scan to hazard map
 
-The 2019 geoelectric hazard analysis, done the modern way: scan the **whole
-record** instead of pre-selected storms, fit the **tail** instead of the
-body, and put a confidence interval on every number. About 40 lines.
+A 100-year geoelectric hazard map computed from a multi-decade magnetic
+record: scan the whole record, decluster threshold exceedances into events,
+and fit a tail distribution with a confidence interval at each site.
 
-## Why not storm windows?
+## Why scan the whole record?
 
-Selecting ~5-day windows around index-picked storms was partly a performance
-workaround, and it biases the sample: regional dB/dt events don't all move
-Dst, so index-quiet-but-locally-active intervals are silently excluded. The
-continuous scan processes every sample in chunks with streaming reducers —
-full E series are never held in memory — and storms *fall out* of the result
-as exceedance clusters instead of going in as assumptions.
+The 2019 hazard analysis selected ~5-day windows around storms picked from
+the Dst and Kp indices. Regional dB/dt events do not always move the global
+indices, so some locally strong intervals were never examined. `scan`
+processes every sample in chunks with streaming reducers, so full E series
+are never held in memory, and storms appear in the result as clusters of
+exceedances.
+
+This tutorial assumes the observatory and MT data for the period are already
+in the cache; see [Getting data](../data.md).
 
 ## The scan
 
@@ -93,6 +96,6 @@ plt.show()
                                   method="lognormal-2019", ci="bootstrap")
     ```
 
-    On heavy-tailed data the two methods genuinely disagree — the body fit
+    On heavy-tailed data the two methods disagree — the body fit
     is pulled away from the tail. That disagreement is the reason the
     default changed (`tests/test_stats.py::test_methods_diverge_on_heavy_tail`).
