@@ -56,7 +56,8 @@ The runnable `scripts/japan_halloween.py` example downloads every input for a
 real storm automatically. `scripts/china_may2024.py` downloads and verifies an
 open paper dataset, then reads and screens its 22 tensors.
 `scripts/mt_site_example.py` first uses the local cache and automatically
-searches/downloads EarthScope SPUD if the requested region is not cached.
+searches/downloads the EarthScope EMTF archive if the requested region is not
+cached.
 
 !!! warning "Current limitation"
     The repository does not yet contain a single command that regenerates

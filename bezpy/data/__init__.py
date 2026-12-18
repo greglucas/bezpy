@@ -3,7 +3,7 @@
 This subpackage downloads the input datasets bezpy needs and manages them in a
 local cache so analyses are reproducible and fast. It covers all three inputs
 of the hazard workflow: geomagnetic observatory field data, MT transfer
-functions (EMTF XML from the EarthScope SPUD archive), and transmission-line
+functions (EMTF XML from the EarthScope EMTF archive, formerly IRIS SPUD), and transmission-line
 geometries.
 
 Magnetic-field data is stored as CF-style netCDF, one file per observatory per
@@ -59,6 +59,7 @@ from .magnetic import (
 )
 from .mt import (
     download_mt,
+    download_mt_earthscope,
     download_mt_search,
     download_mt_spud,
     ingest_mt_xml,
@@ -97,6 +98,7 @@ __all__ = [
     "fetch_index",
     # magnetotelluric transfer functions (EMTF XML)
     "download_mt",
+    "download_mt_earthscope",
     "download_mt_spud",
     "download_mt_search",
     "search_mt",
