@@ -11,12 +11,22 @@
   archive (`data.earthscope.org/archive/seismology/products/emtf/`) and the
   site catalog behind its EMTF portal. Search results identify transfer
   functions by EMTF `product_id` (and archive `path`) instead of `spud_id`,
-  and the cached index is rebuilt automatically from the new catalog.
+  and the cached index is rebuilt automatically from the new catalog. An
+  index that is missing years because a catalog download failed is retried on
+  the next search instead of being cached.
 - New `download_mt_earthscope(product_id)` downloads one transfer function,
   with `emtf_xml_url`, `emtf_archive_path`, and `emtf_portal_url` helpers.
 - `download_mt_spud` and the `spud_*_url` helpers raise `SpudRetiredError`
   for numeric SPUD ids, which have no equivalent on the new archive;
   `download_mt_spud` still accepts a product id, with a `DeprecationWarning`.
+
+### Changed
+
+- **Breaking**: `search_mt` results no longer have a `spud_id` column; they
+  have `product_id` and `path` instead, and `download_mt_search` and
+  `download_mt_earthscope` take those. `search_mt(country=...)` now matches the
+  end of the site name, because the EarthScope catalog has no country field.
+  The old SPUD index cache file is no longer read and can be deleted.
 
 ## 0.5.0 (2026-12-06)
 

@@ -647,6 +647,31 @@ def test_search_mt_filters_catalog(cache):
     assert session.catalog_calls == 2
 
 
+def test_incomplete_catalog_is_refetched(cache):
+    class _FlakySession(_CatalogSession):
+        fail_2016 = True
+
+        def get(self, url, timeout=None):
+            if self.fail_2016 and url.endswith("/2016/surveys.json"):
+                raise RuntimeError("boom")
+            return super().get(url, timeout=timeout)
+
+    session = _FlakySession()
+    with pytest.warns(UserWarning, match="2016"):
+        partial = data.search_mt(session=session)
+    assert set(partial["code"]) == {"KAK", "MMB"}
+
+    # The partial index is not trusted: the next search downloads it again.
+    session.fail_2016 = False
+    full = data.search_mt(session=session)
+    assert set(full["code"]) == {"KAK", "MMB", "TA01"}
+    assert session.catalog_calls == 2
+
+    # Once complete it is cached as usual.
+    data.search_mt(session=session)
+    assert session.catalog_calls == 2
+
+
 def test_download_mt_search_fetches_and_skips_existing(cache, sample_emtf_path):
     session = _CatalogSession(xml=sample_emtf_path.read_text())
     paths = data.download_mt_search(survey="JMA", session=session)

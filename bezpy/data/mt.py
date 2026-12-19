@@ -460,6 +460,15 @@ def _read_index(path):
         return None
 
 
+def _index_is_complete(path):
+    """True if the cached index exists and every catalog year was downloaded."""
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        return bool(payload["rows"]) and not payload.get("failed_years")
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
 def fetch_emtf_index(refresh=False, session=None, timeout=60):
     """Download (and cache) the EarthScope catalog of every transfer function.
 
@@ -468,12 +477,14 @@ def fetch_emtf_index(refresh=False, session=None, timeout=60):
     ``catalog/emtf/index.json``) with each transfer function's location,
     survey, quality rating, and archive path. :func:`search_mt` filters it
     locally. It is cached on disk and reused until ``refresh=True``
-    re-downloads it. Returns the cached path.
+    re-downloads it. A catalog with years that failed to download is still
+    written (so a search can use what was fetched) but is treated as stale and
+    downloaded again on the next call. Returns the cached path.
     """
     import requests
 
     path = _emtf_index_path()
-    if not refresh and _read_index(path) is not None:
+    if not refresh and _index_is_complete(path):
         return path
 
     getter = session if session is not None else requests.Session()
@@ -494,12 +505,14 @@ def fetch_emtf_index(refresh=False, session=None, timeout=60):
     if failed:
         warnings.warn(
             f"Could not read the EarthScope EMTF catalog for {', '.join(failed)}; "
-            "those years are left out of the index. Retry with refresh=True.",
+            "those years are left out of the index, and the download is retried "
+            "on the next search.",
             stacklevel=2,
         )
     payload = {
         "source": _EMTF_CATALOG_URL,
         "last_updated": index.get("lastUpdated") if isinstance(index, dict) else None,
+        "failed_years": failed,
         "rows": sorted(rows, key=lambda row: row["path"]),
     }
     _atomic_write_text(path, json.dumps(payload))
