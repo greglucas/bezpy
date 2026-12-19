@@ -95,12 +95,17 @@ A `bezpy` command-line tool wraps the download, scan, and nowcast workflows;
 run `bezpy --help`. The [scripts/](https://github.com/greglucas/bezpy/tree/main/scripts) directory has complete example
 scripts.
 
-## Upgrading from 0.1
+## Upgrading
 
-This release changes some numerical results, including Delaunay line-voltage
-weights and the default handling of impedances outside the measured period
-band. Read the [changelog](https://github.com/greglucas/bezpy/blob/main/CHANGELOG.md) before comparing against results
-computed with older versions.
+- **From 0.1**: version 0.5.0 changed some numerical results, including
+  Delaunay line-voltage weights and the default handling of impedances
+  outside the measured period band.
+- **From 0.5**: MT transfer functions now come from EarthScope's EMTF archive
+  because IRIS SPUD was retired. `search_mt` results identify sites by
+  `product_id` instead of `spud_id`.
+
+Read the [changelog](https://github.com/greglucas/bezpy/blob/main/CHANGELOG.md)
+before comparing against results computed with older versions.
 
 ## Citing bezpy
 

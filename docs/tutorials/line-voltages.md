@@ -1,10 +1,10 @@
 # Line voltages via kernels
 
-Voltages across transmission lines. Every
-interpolation scheme in `TransmissionLine.calc_voltages` is a *linear* map
-from site electric fields to a voltage, so the geometry can be contracted
-out ahead of time and applied as a single sparse matrix multiply — or folded
-together with the impedances so voltages are computed directly from B.
+A line voltage is a weighted sum of the electric fields at nearby MT sites.
+The weights depend only on the line geometry and site locations, so bezpy
+computes them once as a sparse matrix and applies it to every time step. The
+weights can also be combined with the site impedances, which gives voltages
+directly from B.
 
 ## Get lines
 
@@ -26,9 +26,9 @@ e = bezpy.calc_geoelectric_field(b_obs, sites,
 v = bezpy.calc_voltages(lines, e)      # (time, line) volts, one sparse matmul
 ```
 
-This reproduces the per-line `calc_voltages` loop *exactly* (same sum,
-reassociated) at ~20× the speed for hundreds of lines; lines outside the MT
-site coverage come back NaN.
+This gives the same result as calling `TransmissionLine.calc_voltages` on
+each line, about 20 times faster for hundreds of lines. Lines outside the MT
+site coverage are NaN.
 
 ## Level 2: B → V, no E-field intermediate
 
@@ -51,13 +51,13 @@ tr = TelluricResponse.from_lines(
 V = tr.calc_voltages(mag_x, mag_y, dt=60)     # (ntimes, nlines) volts
 ```
 
-τ evaluated on the FFT grid is cached between equal-length chunks, so a
-multi-decade scan pays the construction cost once.
+τ on the FFT grid is cached between chunks of equal length, so a
+multi-decade scan builds it only once.
 
-## τ as a data product
+## Saving τ
 
-Master-grid responses are small and self-contained — they can be shipped and
-used with **no line geometry or MT sites at all**:
+A response built on a fixed period grid is small and self-contained. Once
+saved, it computes voltages without the line geometry or MT sites:
 
 ```python
 tr.to_netcdf("tau.nc")
@@ -67,7 +67,8 @@ V = tr2.calc_voltages(mag_x, mag_y, dt=60)
 
 ## Exactness
 
-With `periods=None` the response is evaluated exactly on each run's FFT grid
-and reproduces the classic convolve-then-interpolate pipeline to rounding
-error (`tests/test_kernels.py`). The master-grid mode differs only by the τ
-period sampling — the same trade the published response functions make.
+With `periods=None`, τ is evaluated on each run's own FFT grid and matches
+computing E first and then integrating it, to rounding error
+(`tests/test_kernels.py`). With a fixed period grid, the only difference is
+how finely τ is sampled in period, which is also how the published response
+functions were made.

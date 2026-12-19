@@ -57,6 +57,7 @@ from bezpy.mt.site import SiteCollection
 ex, ey = SiteCollection(sites).convolve_fft(
     b_sites["Bx"].values, b_sites["By"].values,
     dt=b.attrs["dt_seconds"])
+# ex, ey are (site, time) arrays that still include the pad samples.
 ```
 
 ## 4. Look at it

@@ -1,14 +1,13 @@
 # Regional studies and open data
 
-This page separates three questions that are easy to blur:
+Reproducing a regional GIC study depends on three separate things:
 
-1. Are the magnetic and magnetotelluric inputs available?
-2. Can bezpy read them?
-3. Are the power-network model and validation measurements available for an
-   exact GIC reproduction?
+1. whether the magnetic and MT data are available;
+2. whether bezpy can read them;
+3. whether the power-network model and measured GIC are available.
 
-The answer can differ at every stage. The table records availability checked
-on **25 July 2026**; repository access conditions can change.
+The table records availability as checked on **25 July 2026**. Access
+conditions can change.
 
 ## Availability
 
@@ -103,11 +102,11 @@ Then repeat with `calc_geoelectric_field` and several observatories/SECS to
 measure the effect of spatially variable B without confusing it with a reader
 or convention difference.
 
-An exact GIC comparison additionally needs the Transpower DC network
-characteristics, transformer grounding parameters, and measured currents.
-Those are explicitly restricted by the paper, so bezpy must not ship a
-surrogate under the paper's name. With permission, they map to
-`bezpy.tl.Network`, `gic_matrix`, and `apply_gic_matrix`.
+An exact GIC comparison also needs the Transpower DC network, transformer
+grounding parameters, and measured currents. These are restricted, so bezpy
+does not include a substitute network for this study. With permission to use
+them, they go into `bezpy.tl.network.Network`, `gic_matrix`, and
+`apply_gic_matrix`.
 
 ## Comparison checklist
 

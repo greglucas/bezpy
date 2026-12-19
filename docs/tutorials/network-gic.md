@@ -40,12 +40,11 @@ net.to_json("my_network.json")           # Network.from_json(...) to reload
 
 ## Solving directly
 
-Given line-driving voltages (from `calc_voltages`, or your own), `solve`
-returns node voltages; `neutral_currents` reduces those to the one number
-per transformer that matters for thermal assessment — the current actually
-reaching ground through that transformer (both grounded windings summed,
-or just the common winding for an autotransformer, since the series
-winding never touches ground):
+Given the voltage driving each branch (from `calc_voltages`, or your own),
+`solve` returns node voltages. `neutral_currents` turns those into the
+current flowing to ground through each transformer. That is the sum of both
+grounded windings, or only the common winding for an autotransformer, since
+its series winding has no path to ground:
 
 ```python
 import numpy as np
@@ -58,8 +57,9 @@ winding = net.winding_currents(node_v)   # {(transformer_id, "hi"/"lo"/...): cur
 
 ## The kernel: E straight to transformer amperes
 
-Real hazard studies don't hand-supply `line_v` — they start from MT site E
-fields, exactly like `voltage_matrix`. `gic_matrix` composes the two:
+In a hazard study the branch voltages come from E at the MT sites.
+`gic_matrix` combines the line-voltage weights with the network solve, so
+one matrix maps site E to transformer currents:
 
 ```python
 from bezpy.tl.network import apply_gic_matrix, gic_matrix
@@ -67,7 +67,7 @@ from bezpy.tl.network import apply_gic_matrix, gic_matrix
 # Each network branch is matched to a TransmissionLine by
 # line.metadata["id"] == branch["id"]; build lines with that in mind:
 lines = [bezpy.tl.TransmissionLine(geometry, metadata={"id": branch["id"]})
-        for branch, geometry in zip(net.branches, line_geometries)]
+         for branch, geometry in zip(net.branches, line_geometries)]
 
 K, valid = gic_matrix(net, lines, n_sites=len(sites), how="delaunay")
 e = bezpy.calc_geoelectric_field(b_obs, sites, window=("2024-05-10", "2024-05-12"))
@@ -75,16 +75,14 @@ E = np.stack([e["Ex"].values, e["Ey"].values], axis=-1)
 I = apply_gic_matrix(E, K, valid)        # (ntimes, ntransformers) Amps
 ```
 
-`K` is built once (a sparse solve of the network's admittance matrix
-against the line-EMF injection map, contracted with the voltage kernel);
-every chunk after that is one matmul, the same economics as
-`apply_voltage_matrix`.
+Building `K` takes one sparse solve of the network. After that, each chunk
+of data is a single matrix multiply.
 
 ## In the continuous scan
 
-`scan(..., network=)` adds an `I` reducer group next to `E` and `V` —
-`I_max`, `I_max_time`, and (with `reduce=("quantiles", "exceedances")`) the
-same quantile/exceedance machinery, one row per transformer:
+Passing `network=` to `scan` adds transformer currents to the output
+alongside E and V: `I_max`, `I_max_time`, and, if requested, quantiles and
+exceedances, with one row per transformer:
 
 ```python
 result = bezpy.pipeline.scan(b_obs, sites, lines=lines, network=net,
@@ -110,15 +108,13 @@ i_eff = effective_gic(i_hi, i_lo)   # a=b=1 by default; override per TPL-007 tur
 
 ## Validation
 
-The benchmark's topology, and `Network`'s solve on it, are cross-checked
-against `lanl-ansi/PowerModelsGMD.jl`'s own PowerWorld-computed verification
-data for this test system. See
+The benchmark topology and the solver are checked against the PowerWorld
+results published with `lanl-ansi/PowerModelsGMD.jl` for the same test
+system. bezpy reports the total current of the single-line equivalent, which
+is three times the per-phase value most tools report; see
 [Network GIC](../validation.md#network-gic-bezpytlnetwork) in the validation
-results for the factor of 3 that reconciles
-bezpy's single-line-equivalent total current against NERC's per-phase
-"effective GIC" reporting convention.
+results.
 
-**Deliberately out of scope**: transformer thermal response models,
-harmonics, reactive power loss, AC load flow. Real network data is
-proprietary — bezpy ships the format, the solver, and the benchmark, not
-utility data.
+**Out of scope**: transformer thermal models, harmonics, reactive power
+loss, and AC load flow. bezpy provides the network format, the solver, and
+the benchmark, but no utility network data, which is generally proprietary.

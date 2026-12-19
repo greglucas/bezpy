@@ -1,23 +1,23 @@
 # Reproducing publications
 
-bezpy supports two related goals which should not be conflated:
+There are two different things you might want:
 
-1. **Reproduce a published calculation** with the methods and software state
-   used by that paper.
-2. **Repeat the analysis with current best practices**, including corrected
-   interpolation, explicit provenance, uncertainty, and validated defaults.
+1. **Reproduce a published calculation** with the methods and software the
+   paper used.
+2. **Repeat the analysis with current methods**: corrected interpolation,
+   recorded provenance, uncertainty estimates, and validated defaults.
 
-The current API is the recommended path for new work. Exact historical
-reproduction can require an older release because a known Delaunay projection
-bug was fixed in 0.5.0; there is deliberately no option that recreates that
-bug. See the result-changing section of the
+Use the current API for new work. Reproducing an old result exactly may
+require an older release, because 0.5.0 fixed a projection bug in the
+Delaunay interpolation weights and there is no option to restore it. See the
+result-changing section of the
 [changelog](https://github.com/greglucas/bezpy/blob/main/CHANGELOG.md).
 
 ## Publications
 
-The studies below used the calculations that bezpy now implements.
-“Method reproduction” means the current package exposes the calculation; it
-does not mean every historical input and intermediate file is public.
+The studies below used calculations that bezpy now implements. Being listed
+here means bezpy can run the calculation, not that every input and
+intermediate file from the paper is public.
 
 | Publication | Principal calculation | Current bezpy starting point | Reproduction assets |
 | --- | --- | --- | --- |
@@ -52,21 +52,20 @@ For published studies outside the United States, including executable North
 China tensors and the access boundary for the 2026 New Zealand study, see
 [Regional studies and open data](regional-studies.md).
 
-The runnable `scripts/japan_halloween.py` example downloads every input for a
-real storm automatically. `scripts/china_may2024.py` downloads and verifies an
-open paper dataset, then reads and screens its 22 tensors.
-`scripts/mt_site_example.py` first uses the local cache and automatically
-searches/downloads the EarthScope EMTF archive if the requested region is not
-cached.
+Runnable examples in `scripts/`:
+
+- `japan_halloween.py` downloads every input for a real storm.
+- `china_may2024.py` downloads and verifies an open paper dataset, then reads
+  and screens its 22 tensors.
+- `mt_site_example.py` uses cached MT sites, and downloads them from the
+  EarthScope EMTF archive if the region is not cached.
 
 !!! warning "Current limitation"
-    The repository does not yet contain a single command that regenerates
-    every table and figure from the 2018/2020 hazard papers. The APIs and data
-    acquisition pieces are present, but paper-specific line geometries,
-    screened site lists, intermediate catalogs, and plotting recipes need to
-    be archived together as versioned research compendia. Until those
-    artifacts exist, describe a result as a **method reproduction**, not an
-    exact computational reproduction.
+    No single command regenerates every table and figure from the 2018 and
+    2020 hazard papers. The methods and data downloads are in bezpy, but the
+    papers' line geometries, screened site lists, storm catalogs, and plotting
+    code have not been archived together. Until they are, describe a result
+    as a **method reproduction**, not an exact reproduction.
 
 ## Historical compatibility settings
 
@@ -90,9 +89,8 @@ rl = bezpy.stats.return_level(
 )
 ```
 
-These settings reproduce named legacy methods, not the corrected pre-0.5
-Delaunay implementation. Use the exact release/tag cited by a paper when
-bitwise historical behavior matters.
+These settings restore the older methods, but not the pre-0.5 Delaunay bug.
+When you need identical numbers, install the release the paper used.
 
 ## Minimum provenance to publish
 
@@ -111,11 +109,10 @@ Archive the following beside every result:
 - random seeds and realization/bootstrap counts;
 - validation results relevant to the chosen network and region.
 
-Resumable scans protect against changed methods, sites, geometries, and
-topology with a configuration fingerprint. They intentionally allow the
-magnetic record to grow, so the fingerprint does not hash every B value. If a
-provider revises already-scanned magnetic samples, start a new scan rather
-than resuming the old checkpoint.
+A resumable scan refuses to resume if the methods, sites, line geometries,
+or network have changed. It does not check the magnetic data itself, so that
+the record can grow between runs. If a provider revises data that has
+already been scanned, start a new scan instead of resuming.
 
 A compact environment record can be made with:
 

@@ -84,8 +84,9 @@ plt.show()
 ```
 
 ??? info "Reproducing the published 2019 method"
-    The paper fit a **lognormal** to per-storm maxima. That method remains
-    available by name, so the two can be compared directly:
+    The paper fit a **lognormal** to per-storm maxima. That method is still
+    available, so the two can be compared directly. `index` is the Dst/Kp
+    table from [Storm catalogs](storm-catalog.md):
 
     ```python
     catalog = bezpy.storms.find_storms(index, dst_threshold=-140,
@@ -96,6 +97,7 @@ plt.show()
                                   method="lognormal-2019", ci="bootstrap")
     ```
 
-    On heavy-tailed data the two methods disagree — the body fit
-    is pulled away from the tail. That disagreement is the reason the
-    default changed (`tests/test_stats.py::test_methods_diverge_on_heavy_tail`).
+    On heavy-tailed data the two methods disagree, because the lognormal is
+    fit to the whole distribution and the tail pulls away from it. That is
+    why the default changed
+    (`tests/test_stats.py::test_methods_diverge_on_heavy_tail`).
