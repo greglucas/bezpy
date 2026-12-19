@@ -4,7 +4,7 @@ A fully self-contained example: every input is fetched through ``bezpy.data``,
 so it runs from a clean install with no hand-managed files. It
 
 1. downloads the collocated magnetotelluric tensors for Kakioka (KAK),
-   Memambetsu (MMB), and Kanoya (KNY) from the EarthScope SPUD archive with
+   Memambetsu (MMB), and Kanoya (KNY) from the EarthScope EMTF archive with
    :func:`bezpy.data.download_mt_search` (the JMA survey of Fujii et al. 2015),
 2. downloads the 28-31 October 2003 magnetic field for each from the BGS World
    Data Centre with ``source="wdc"``, and
@@ -70,7 +70,7 @@ def main():
     outdir = pathlib.Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     # Collocated MT tensors (the JMA survey: KAK, MMB, KNY). Downloaded once,
-    # then cached; the first call also fetches the SPUD index.
+    # then cached; the first call also builds the EMTF archive index.
     bezpy.data.download_mt_search(survey="JMA", verbose=True)
 
     fig, axes = plt.subplots(len(OBSERVATORIES), 1, figsize=(11, 9), sharex=True)

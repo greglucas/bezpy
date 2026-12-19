@@ -9,7 +9,7 @@ The package covers the full workflow:
 
 1. **Get the data** (`bezpy.data`, see [Getting data](data.md)): observatory
    magnetic fields (USGS, INTERMAGNET, BGS World Data Centre), MT transfer
-   functions from EarthScope SPUD, transmission-line geometries, and Dst/Kp
+   functions from the EarthScope EMTF archive, transmission-line geometries, and Dst/Kp
    indices.
 2. **Prepare it** (`bezpy.mag`): combine observatories onto one time axis,
    detrend, taper, pad, and remove instrument spikes.

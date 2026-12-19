@@ -80,22 +80,24 @@ available with `bezpy.data.fetch_index("dst", "1985", "2015")`; see
 
 ## Magnetotelluric transfer functions
 
-EMTF XML transfer functions from the EarthScope (formerly IRIS) SPUD archive
-are stored by survey:
+EMTF XML transfer functions from the EarthScope EMTF archive (formerly the IRIS
+SPUD database, which was retired in 2026) are stored by survey:
 
 ```
 <cache>/mt/<survey>/<CODE>.xml
 ```
 
 ```python
-# Search SPUD by region, survey, or quality rating and download every match.
+# Search EarthScope's catalog by region, survey, or quality rating and
+# download every match.
 catalog = bezpy.data.search_mt(bbox=(128, 30, 146, 46))   # west, south, east, north
 bezpy.data.download_mt_search(survey="JMA")
 
-# Or download one SPUD page id (ds.iris.edu/spud/emtf/<id>), a direct
-# EMTF XML URL, or add files you already have.
-bezpy.data.download_mt_spud(13283146)
-bezpy.data.download_mt("https://ds.iris.edu/spudservice/data/<xml_id>")
+# Or download one transfer function by its EMTF product id (the product_id
+# column of search_mt, or the ProductId shown on the EarthScope EMTF portal),
+# a direct EMTF XML URL, or add files you already have.
+bezpy.data.download_mt_earthscope("USArray.WVO55.2016")
+bezpy.data.download_mt(bezpy.data.mt.emtf_xml_url("USArray.WVO55.2016"))
 bezpy.data.ingest_mt_xml("TEST01.xml")
 
 # List and load cached sites (as bezpy.mt.Site3d objects).
@@ -103,6 +105,15 @@ print(bezpy.data.mt_inventory())
 site = bezpy.data.load_mt_site("WVO55")
 sites = bezpy.data.load_mt_sites(bbox=(-110, 35, -100, 45), min_rating=4)
 ```
+
+The files come from EarthScope's public archive
+(`https://data.earthscope.org/archive/seismology/products/emtf/surveys/<year>/MT_TF_<ProductId>/`)
+and the search uses the site catalog behind the
+[EarthScope EMTF portal](https://data.earthscope.org/app/products/portal/emtf),
+which `search_mt` downloads once and caches (`refresh=True` updates it).
+Old IRIS SPUD page ids and `ds.iris.edu/spud` URLs no longer resolve anywhere;
+`download_mt_spud` now raises `SpudRetiredError` explaining how to switch to
+product ids.
 
 Datasets archived on Zenodo can be downloaded by record id and filename. The
 repository checksum is verified before the file is cached:

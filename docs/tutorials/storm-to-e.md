@@ -4,8 +4,9 @@ Compute geoelectric fields at MT sites for a single storm — the May 2024
 (Gannon) storm, starting from an empty data cache.
 
 !!! note
-    This tutorial downloads real data (a few MB of observatory minute data
-    and MT transfer functions) into the bezpy cache on first run.
+    This tutorial downloads real data into the bezpy cache on first run: a few
+    MB of observatory minute data, EarthScope's EMTF site catalog, and the
+    ~340 MT transfer functions in the region (about 40 MB, a minute or two).
 
 ## 1. Get the inputs
 

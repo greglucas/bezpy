@@ -463,101 +463,217 @@ def test_prefer_lets_variation_override_definitive(cache, fake_ws):
 
 
 # ---------------------------------------------------------------------------
-# SPUD bundle resolver
+# EarthScope EMTF archive (successor to IRIS SPUD)
 # ---------------------------------------------------------------------------
-_SPUD_METADATA = """<html><body><pre>&lt;EM_TF id="999"&gt;
-  &lt;SourceData id="555"&gt;
-    &lt;Filename&gt;WVO55.xml&lt;/Filename&gt;
-    &lt;MimeType&gt;application/xml&lt;/MimeType&gt;
-    &lt;DataLink&gt;&lt;a href="https://ds.iris.edu/spudservice/data/555"&gt;link&lt;/a&gt;&lt;/DataLink&gt;
-  &lt;/SourceData&gt;
-  &lt;Attachment id="556"&gt;
-    &lt;MimeType&gt;image/png&lt;/MimeType&gt;
-  &lt;/Attachment&gt;
-&lt;/EM_TF&gt;</pre></body></html>"""
+_ARCHIVE = "https://data.earthscope.org/archive/seismology/products/emtf/surveys"
+_CATALOG = "https://data.earthscope.org/app/products/portal/catalog/emtf"
 
 
-def test_spud_resolver_picks_xml_not_png(cache, sample_emtf_path, monkeypatch):
+class _HTTPError(Exception):
+    def __init__(self, status):
+        super().__init__(status)
+        self.response = type("R", (), {"status_code": status})()
+
+
+@pytest.mark.parametrize(
+    "ref, expected",
+    [
+        ("Lithoprobe.FLAT01.1980", "1980/MT_TF_Lithoprobe.FLAT01.1980"),
+        ("MT_TF_Lithoprobe.FLAT01.1980", "1980/MT_TF_Lithoprobe.FLAT01.1980"),
+        # Multi-year products are filed under their last year.
+        ("MAGIC.P001.2015-2016", "2016/MT_TF_MAGIC.P001.2015-2016"),
+        ("USGS-GMEG.2016.CP06", "2016/MT_TF_USGS-GMEG.2016.CP06"),
+        # A site code that looks like a year is not one.
+        ("USGS-GGGSC.2025.MD1920", "2025/MT_TF_USGS-GGGSC.2025.MD1920"),
+        ("2016/MT_TF_USArray.WVO55.2016/", "2016/MT_TF_USArray.WVO55.2016"),
+        (
+            f"{_ARCHIVE}/2016/MT_TF_USArray.WVO55.2016/USArray.WVO55.2016.xml",
+            "2016/MT_TF_USArray.WVO55.2016",
+        ),
+        (
+            "https://data.earthscope.org/app/products/portal/emtf/emtf_item.html"
+            "?p=1980%2FMT_TF_Lithoprobe.FLAT01.1980",
+            "1980/MT_TF_Lithoprobe.FLAT01.1980",
+        ),
+    ],
+)
+def test_emtf_archive_path(ref, expected):
+    assert data.mt.emtf_archive_path(ref) == expected
+
+
+def test_emtf_urls():
+    assert data.mt.emtf_xml_url("USArray.WVO55.2016") == (
+        f"{_ARCHIVE}/2016/MT_TF_USArray.WVO55.2016/USArray.WVO55.2016.xml"
+    )
+    assert data.mt.emtf_xml_url("Odd.SITE", year=2001).startswith(f"{_ARCHIVE}/2001/")
+    assert data.mt.emtf_portal_url("USArray.WVO55.2016").endswith(
+        "emtf_item.html?p=2016%2FMT_TF_USArray.WVO55.2016"
+    )
+    with pytest.raises(ValueError, match="year"):
+        data.mt.emtf_xml_url("NoYear.SITE")
+
+
+def test_download_mt_earthscope(cache, sample_emtf_path):
     xml = sample_emtf_path.read_text()
+    requested = []
 
     class FakeSession:
         def get(self, url, timeout=None):
-            # Bundle metadata request vs. the resolved data request.
-            if "/emtf/" in url:
-                return _FakeResponse(text=_SPUD_METADATA)
-            assert url.endswith("/data/555")  # the XML attachment, not the PNG
+            requested.append(url)
             return _FakeResponse(text=xml)
 
-    path = data.download_mt_spud(999, session=FakeSession())
+    path = data.download_mt_earthscope("USArray.WVO55.2016", session=FakeSession())
+    assert requested == [f"{_ARCHIVE}/2016/MT_TF_USArray.WVO55.2016/USArray.WVO55.2016.xml"]
     assert path.name == "TEST01.xml"
     assert data.load_mt_site("TEST01").name == "TEST01"
 
 
-# ---------------------------------------------------------------------------
-# SPUD archive search
-# ---------------------------------------------------------------------------
-def _emtf_index_block(
-    spud_id, code, survey, project, lat, lon, rating, subtype="MT_TF", citation="A & B"
-):
-    # A raw "&" in the citation mimics the real index (invalid XML until fixed).
-    return f"""  <EM_TF id="{spud_id}">
-    <SubType>{subtype}</SubType>
-    <ProductId>{project}.{code}</ProductId>
-    <Link><a href="http://x/emtf/{spud_id}">link</a></Link>
-    <Copyright><Citation><Authors>{citation}</Authors></Citation></Copyright>
-    <Site><Project>{project}</Project><Survey>{survey}</Survey>
-      <Id>{code}</Id>
-      <Location><Latitude>{lat}</Latitude><Longitude>{lon}</Longitude></Location>
-      <DataQualityNotes><Rating>{rating}</Rating></DataQualityNotes>
-    </Site>
-  </EM_TF>"""
+def test_download_mt_earthscope_missing_file(cache):
+    class FakeSession:
+        def get(self, url, timeout=None):
+            # Object storage answers a missing key with 403 AccessDenied.
+            raise _HTTPError(403)
+
+    with pytest.raises(FileNotFoundError, match="product id"):
+        data.download_mt_earthscope("USArray.NOPE99.2016", session=FakeSession())
 
 
-def _write_fake_index():
-    from bezpy.data.mt import _spud_index_path
+def test_spud_ids_raise_retired_error(cache, sample_emtf_path):
+    with pytest.raises(data.mt.SpudRetiredError, match="retired"):
+        data.download_mt_spud(13283146)
+    with pytest.raises(data.mt.SpudRetiredError):
+        data.download_mt("https://ds.iris.edu/spudservice/data/555")
 
-    blocks = [
-        _emtf_index_block(1, "KAK", "JMA", "INTERMAGNET", 36.232, 140.186, 3),
-        _emtf_index_block(2, "MMB", "JMA", "INTERMAGNET", 43.910, 144.189, 5),
-        _emtf_index_block(3, "TA01", "USArray", "USArray", 40.0, -100.0, 4),
-        # A non-transfer-function product that must be filtered out.
-        _emtf_index_block(4, "SPEC", "Other", "Other", 37.0, 140.0, 5, subtype="MT_SPECTRA"),
-    ]
-    path = _spud_index_path()
-    path.write_text("<Results>\n" + "\n".join(blocks) + "\n</Results>")
-    return path
-
-
-def test_search_mt_filters_bbox_survey_and_subtype(cache):
-    _write_fake_index()
-    # A bare "&" in the block would break XML parsing without re-escaping.
-    all_tf = data.search_mt()
-    assert set(all_tf["code"]) == {"KAK", "MMB", "TA01"}  # MT_SPECTRA excluded
-
-    japan = data.search_mt(bbox=(128, 30, 146, 46))
-    assert set(japan["code"]) == {"KAK", "MMB"}
-
-    # Survey filter matches the project (INTERMAGNET) as well as <Survey> (JMA).
-    assert set(data.search_mt(survey="INTERMAGNET")["code"]) == {"KAK", "MMB"}
-    assert set(data.search_mt(survey="JMA")["code"]) == {"KAK", "MMB"}
-    assert set(data.search_mt(min_rating=5)["code"]) == {"MMB"}
-
-
-def test_download_mt_search_fetches_and_skips_existing(cache, sample_emtf_path):
-    _write_fake_index()
+    # A product id passed to the old name still works, with a warning.
     xml = sample_emtf_path.read_text()
 
     class FakeSession:
-        def __init__(self):
-            self.data_calls = 0
-
         def get(self, url, timeout=None):
-            if "/emtf/" in url:
-                return _FakeResponse(text=_SPUD_METADATA)
-            self.data_calls += 1
             return _FakeResponse(text=xml)
 
-    session = FakeSession()
+    with pytest.warns(DeprecationWarning):
+        path = data.download_mt_spud("USArray.WVO55.2016", session=FakeSession())
+    assert path.name == "TEST01.xml"
+
+
+def _catalog_entry(path, code, survey, project, lat, lon, quality, name="Somewhere, USA"):
+    return {
+        "Site Name": name,
+        "Site ID": code,
+        "Latitude": str(lat),
+        "Longitude": str(lon),
+        "Project": project,
+        "Survey": survey,
+        "Start Date": "2010-01-01T00:00:00",
+        "End Date": "2010-02-01T00:00:00",
+        "Quality": str(quality),
+        "Release Status": "Unrestricted Release",
+        "Path": path,
+    }
+
+
+_CATALOG_YEARS = {
+    2011: [
+        _catalog_entry(
+            "2011/MT_TF_INTERMAGNET.KAK.2000-2011/",
+            "KAK",
+            "JMA",
+            "INTERMAGNET",
+            36.232,
+            140.186,
+            3,
+            name="Kakioka, Japan",
+        ),
+        _catalog_entry(
+            "2011/MT_TF_INTERMAGNET.MMB.2000-2011/",
+            "MMB",
+            "JMA",
+            "INTERMAGNET",
+            43.910,
+            144.189,
+            5,
+            name="Memambetsu, Japan",
+        ),
+    ],
+    2016: [
+        _catalog_entry(
+            "2016/MT_TF_USArray.TA01.2016/", "TA01", "USArray", "USArray", 40.0, -100.0, 4
+        ),
+        # Not a transfer function directory, and a row without coordinates.
+        _catalog_entry("2016/bundles/", "X", "Other", "Other", 37.0, 140.0, 5),
+        _catalog_entry("2016/MT_TF_Other.NOLOC.2016/", "NOLOC", "Other", "Other", "", "", 5),
+    ],
+}
+
+
+class _CatalogSession:
+    """Serves the fake catalog and counts EMTF XML downloads."""
+
+    def __init__(self, xml=None):
+        self.xml = xml
+        self.data_calls = 0
+        self.catalog_calls = 0
+
+    def get(self, url, timeout=None):
+        if url == f"{_CATALOG}/index.json":
+            self.catalog_calls += 1
+            return _FakeResponse(payload={"lastUpdated": "2026-12-16", "years": [2011, 2016]})
+        if url.startswith(_CATALOG):
+            year = int(url.rsplit("/", 2)[1])
+            return _FakeResponse(payload=_CATALOG_YEARS[year])
+        assert url.startswith(_ARCHIVE) and url.endswith(".xml")
+        self.data_calls += 1
+        return _FakeResponse(text=self.xml)
+
+
+def test_search_mt_filters_catalog(cache):
+    session = _CatalogSession()
+    all_tf = data.search_mt(session=session)
+    assert set(all_tf["code"]) == {"KAK", "MMB", "TA01"}  # bundles/ and no-location excluded
+    assert all_tf.set_index("code").loc["KAK", "product_id"] == "INTERMAGNET.KAK.2000-2011"
+
+    # The catalog is cached: later searches make no requests.
+    japan = data.search_mt(bbox=(128, 30, 146, 46), session=session)
+    assert set(japan["code"]) == {"KAK", "MMB"}
+    assert session.catalog_calls == 1
+
+    # Survey filter matches the project (INTERMAGNET) as well as the survey (JMA).
+    assert set(data.search_mt(survey="INTERMAGNET")["code"]) == {"KAK", "MMB"}
+    assert set(data.search_mt(survey="JMA")["code"]) == {"KAK", "MMB"}
+    assert set(data.search_mt(min_rating=5)["code"]) == {"MMB"}
+    assert set(data.search_mt(country="japan")["code"]) == {"KAK", "MMB"}
+
+    data.search_mt(refresh=True, session=session)
+    assert session.catalog_calls == 2
+
+
+def test_incomplete_catalog_is_refetched(cache):
+    class _FlakySession(_CatalogSession):
+        fail_2016 = True
+
+        def get(self, url, timeout=None):
+            if self.fail_2016 and url.endswith("/2016/surveys.json"):
+                raise RuntimeError("boom")
+            return super().get(url, timeout=timeout)
+
+    session = _FlakySession()
+    with pytest.warns(UserWarning, match="2016"):
+        partial = data.search_mt(session=session)
+    assert set(partial["code"]) == {"KAK", "MMB"}
+
+    # The partial index is not trusted: the next search downloads it again.
+    session.fail_2016 = False
+    full = data.search_mt(session=session)
+    assert set(full["code"]) == {"KAK", "MMB", "TA01"}
+    assert session.catalog_calls == 2
+
+    # Once complete it is cached as usual.
+    data.search_mt(session=session)
+    assert session.catalog_calls == 2
+
+
+def test_download_mt_search_fetches_and_skips_existing(cache, sample_emtf_path):
+    session = _CatalogSession(xml=sample_emtf_path.read_text())
     paths = data.download_mt_search(survey="JMA", session=session)
     assert session.data_calls == 2  # KAK and MMB fetched
     assert all(p.exists() and p.parent.name == "JMA" for p in paths)
@@ -567,7 +683,7 @@ def test_download_mt_search_fetches_and_skips_existing(cache, sample_emtf_path):
 
     for code in ("KAK", "MMB"):
         _site_path("JMA", code).write_text("<cached/>")
-    session = FakeSession()
+    session = _CatalogSession(xml=sample_emtf_path.read_text())
     data.download_mt_search(survey="JMA", session=session)
     assert session.data_calls == 0
 

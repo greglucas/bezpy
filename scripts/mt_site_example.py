@@ -13,7 +13,7 @@ three ways bezpy turns a magnetic field into an electric field:
 
 Run ``python mt_site_example.py --help`` for the options. With no arguments it
 uses a well-rated cached site when available and otherwise downloads the
-requested region from EarthScope SPUD. Pass ``--download`` to refresh first.
+requested region from the EarthScope EMTF archive. Pass ``--download`` to refresh first.
 """
 
 import argparse
@@ -50,7 +50,7 @@ def parse_args():
     p.add_argument(
         "--download",
         action="store_true",
-        help="refresh the region from EarthScope SPUD before loading",
+        help="refresh the region from the EarthScope EMTF archive before loading",
     )
     p.add_argument("--outdir", default=".", help="where figures are written")
     return p.parse_args()
@@ -61,20 +61,20 @@ def main():
     outdir = pathlib.Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     if args.download:
-        # Search the SPUD archive for this region and download every match.
+        # Search the EarthScope EMTF archive for this region and download every match.
         bezpy.data.download_mt_search(
             bbox=tuple(args.bbox), min_rating=args.min_rating, verbose=True
         )
 
     sites = bezpy.data.load_mt_sites(bbox=tuple(args.bbox), min_rating=args.min_rating)
     if not sites:
-        print("No matching MT sites are cached; downloading them from EarthScope SPUD.")
+        print("No matching MT sites are cached; downloading them from the EarthScope EMTF archive.")
         bezpy.data.download_mt_search(
             bbox=tuple(args.bbox), min_rating=args.min_rating, verbose=True
         )
         sites = bezpy.data.load_mt_sites(bbox=tuple(args.bbox), min_rating=args.min_rating)
     if not sites:
-        raise SystemExit("EarthScope SPUD returned no matching MT sites.")
+        raise SystemExit("The EarthScope EMTF archive returned no matching MT sites.")
     print(f"{len(sites)} MT sites in {tuple(args.bbox)} rated >= {args.min_rating}")
 
     # --- Map the region, colored by station quality ---------------------------
